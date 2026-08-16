@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ *  The Arch — jetons de design
+ *
+ *  Direction artistique : le parchemin du livre de lore, tenu par une
+ *  grille d'interface moderne. Fond ivoire, encre brune, filets fins,
+ *  cartes blanches légèrement surélevées. Le médiéval vient de la
+ *  palette et de la typographie, jamais d'une texture de bois.
+ *
+ *  Les trois accents sont ceux des encres du carnet :
+ *    arch   — vert-de-gris, l'encre des relevés
+ *    gild   — la dorure des sceaux de Guilde
+ *    oxide  — le rouge oxydé des ratures et des Cendrés
+ * ------------------------------------------------------------------ */
+
+@theme {
+  /* Fonds, du plus clair au plus soutenu */
+  --color-page: #f6f2e8;
+  --color-sand: #efe9db;
+  --color-paper: #fffdf8;
+  --color-paper-2: #faf6ec;
+  --color-paper-3: #ebe4d3;
+
+  /* Encres */
+  --color-ink: #241c12;
+  --color-ink-soft: #4a3c2a;
+  --color-mute: #6d5e48;
+  --color-faint: #9a8b74;
+
+  /* Accents */
+  --color-arch: #2e5b55;
+  --color-arch-deep: #1f423e;
+  --color-arch-pale: #d9e6e2;
+  --color-gild: #97762f;
+  --color-gild-pale: #f0e6cd;
+  --color-oxide: #8a3a26;
+  --color-oxide-pale: #f4e2da;
+
+  /* Filets */
+  --color-line: #241c121f;
+  --color-line-strong: #241c1236;
+
+  /* Typographie */
+  --font-display: var(--font-cormorant), "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jet), ui-monospace, "Cascadia Mono", monospace;
+
+  /* Rythme */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* Ombres — portées basses et très diffuses, jamais de halo coloré. */
+  --shadow-card: 0 1px 2px #241c120a, 0 10px 30px -18px #241c1229;
+  --shadow-lift: 0 2px 4px #241c120f, 0 20px 44px -22px #241c1233;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Base
+ * ------------------------------------------------------------------ */
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Hauteur de l'en-tête, lue par le décalage d'ancre. */
+    --header-h: 4.5rem;
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Les ancres ne passent pas sous l'en-tête collant. */
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-gild) 28%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-arch);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Les chiffres bas-de-casse du garamond rendent « 1.21.1 » illisible :
+     on force les chiffres à hauteur de capitale partout. */
+  .display,
+  [class*="font-display"] {
+    font-variant-numeric: lining-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-page);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-paper-3);
+    border-radius: 99px;
+    border: 3px solid var(--color-page);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ddd3bd;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Utilitaires de composition
+ * ------------------------------------------------------------------ */
+
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Texte de titre : garamond, resserré, chiffres alignés. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.05;
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+
+/* Petite capitale d'accroche au-dessus des titres. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+/* Valeur technique : version, taille, décompte. Toujours en linéale. */
+@utility numeric {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+/* Dégradé d'encre, réservé au titre du hero. */
+@utility text-ink-gradient {
+  background-image: linear-gradient(168deg, #1c150d 0%, #2f2416 44%, #5b4830 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+/* Filet horizontal qui s'éteint aux deux bouts. */
+@utility rule-fade {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-line-strong) 18%,
+    var(--color-line-strong) 82%,
+    transparent
+  );
+}
+
+/* Carte : papier blanc posé sur le parchemin. */
+@utility panel {
+  position: relative;
+  border-radius: 0.875rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Scène du hero
+ *
+ *  Le décor est dessiné pour un écran large. Sur un téléphone, le cadrage
+ *  ne montrerait qu'un montant coupé par le bord : on resserre l'écart
+ *  entre les deux plutôt que d'en sacrifier un.
+ * ------------------------------------------------------------------ */
+
+@layer components {
+  .arch-pillars {
+    transform-box: view-box;
+    transform-origin: 50% 100%;
+  }
+
+  @media (width < 48rem) {
+    .arch-pillars {
+      transform: scaleX(0.46);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Grain de papier — en pseudo-élément, jamais en fichier image.
+ * ------------------------------------------------------------------ */
+
+@utility grain {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Animations décoratives
+ *
+ *  Les apparitions au défilement sont pilotées par Motion. Ce qui reste
+ *  ici est purement décoratif et se coupe sous prefers-reduced-motion.
+ * ------------------------------------------------------------------ */
+
+@keyframes light-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes slow-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-2.5%, -1.5%, 0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@utility animate-light-breathe {
+  animation: light-breathe 10s var(--ease-in-out-quint) infinite;
+}
+@utility animate-slow-drift {
+  animation: slow-drift 44s ease-in-out infinite alternate;
+}
+@utility animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Le respect de la préférence système est global et sans exception. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
