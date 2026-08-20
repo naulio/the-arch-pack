@@ -31,7 +31,7 @@ export function FinalCta() {
 
       <div className="container-page py-24 text-center sm:py-32">
         <Reveal>
-          <Chevrons className="mx-auto h-5 w-auto text-arch/70" graded />
+          <Chevrons className="mx-auto h-5 w-auto text-arch/70" graded draw />
         </Reveal>
 
         <Reveal delay={0.06}>

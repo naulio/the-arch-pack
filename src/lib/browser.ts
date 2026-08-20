@@ -40,3 +40,23 @@ export function useScrolled(): boolean {
     () => false,
   );
 }
+
+function subscribeToResize(onChange: () => void) {
+  window.addEventListener("resize", onChange, { passive: true });
+  return () => window.removeEventListener("resize", onChange);
+}
+
+/**
+ * Hauteur de la fenêtre, en pixels. Sert à convertir une distance de
+ * défilement en progression, sans dépendre d'une mesure d'élément.
+ *
+ * Repli à 1 pendant le rendu serveur : la valeur n'est utilisée que comme
+ * dénominateur, et une division par zéro n'aurait aucun sens.
+ */
+export function useViewportHeight(): number {
+  return useSyncExternalStore(
+    subscribeToResize,
+    () => window.innerHeight || 1,
+    () => 1,
+  );
+}

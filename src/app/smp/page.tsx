@@ -107,7 +107,7 @@ export default async function SmpPage() {
       {/* --------------------------------------------------------------- */}
       <Section id="questions" className="border-t border-line bg-sand/40">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <Chevrons className="mx-auto h-4 w-auto text-arch/60" graded />
+          <Chevrons className="mx-auto h-4 w-auto text-arch/60" graded draw />
           <p className="eyebrow mt-6">Le fil de la saison</p>
         </Reveal>
 

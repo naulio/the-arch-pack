@@ -1,53 +1,60 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
 import { DustCanvas } from "./DustCanvas";
 
 /**
- * Le décor du hero : deux montants de pierre, et rien entre eux.
+ * Le décor du hero : deux montants de pierre, et l'ouverture entre eux.
+ *
+ * Au chargement, l'Arche est FERMÉE — les deux montants se touchent. Elle
+ * s'ouvre au défilement, et c'est ce qui découvre le texte du hero. C'est
+ * la situation de départ du jeu jouée à l'écran : « elle s'est refermée
+ * derrière vous ».
  *
  * Traité comme une gravure sur parchemin — aplats de pierre, arêtes à
- * l'encre, hachures fines — et non comme une image de jeu. C'est ce qui
- * relie le site au livre de lore sans tomber dans la texture de bois.
+ * l'encre, hachures fines — et non comme une image de jeu. Dessiné en SVG :
+ * aucune image à charger, net sur tous les écrans.
  *
- * Dessiné en SVG : aucune image à charger, net sur tous les écrans, et le
- * poids reste celui du balisage.
- *
- * Le parallaxe est piloté par la position de défilement du hero, pas par
- * un écouteur de scroll : Motion lit la valeur sur le thread de
- * composition, la page ne recalcule rien.
+ * La progression vient du hero, qui possède le défilement. Motion la lit
+ * sans repasser par React : la page ne recalcule rien pendant l'ouverture.
  */
 
-/** Le contour d'un montant, réutilisé pour l'aplat, la hachure et l'arête. */
+/**
+ * Les contours. La face externe est irrégulière — deux siècles
+ * d'intempéries — mais la face interne est parfaitement droite : c'est une
+ * porte, ses battants doivent joindre.
+ */
 const LEFT_PILLAR =
-  "M520 900 534 700 524 560 540 420 532 300 548 170 558 -60 646 -60 636 170 644 300 652 470 646 640 664 780 672 900Z";
+  "M520 900 534 700 524 560 540 420 532 300 548 170 558 -60 672 -60 672 900Z";
 const RIGHT_PILLAR =
-  "M1080 900 1070 704 1078 556 1060 424 1070 296 1052 172 1042 -60 956 -60 962 172 954 302 946 472 952 642 934 782 926 900Z";
+  "M1080 900 1070 704 1078 556 1060 424 1070 296 1052 172 1042 -60 928 -60 928 900Z";
 
-export function ArchScene({ className }: { className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Demi-écart entre les faces internes : de quoi fermer exactement. */
+const HALF_GAP = 128;
+
+type Props = {
+  /** 0 = arrivée sur la page, 1 = hero entièrement défilé. */
+  progress: MotionValue<number>;
+  className?: string;
+};
+
+export function ArchScene({ progress, className }: Props) {
   const reduced = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
+  // L'ouverture se joue sur la première moitié du défilement du hero :
+  // au-delà, la scène est ouverte et se contente de suivre la page.
+  const openness = useTransform(progress, [0, 0.45], [0, 1], { clamp: true });
 
-  // Trois plans, trois vitesses. Le fond bouge peu, le sol beaucoup.
-  const farY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const archY = useTransform(scrollYProgress, [0, 1], ["0%", "24%"]);
-  const groundY = useTransform(scrollYProgress, [0, 1], ["0%", "42%"]);
-  const glow = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+  const leftX = useTransform(openness, [0, 1], [HALF_GAP, 0]);
+  const rightX = useTransform(openness, [0, 1], [-HALF_GAP, 0]);
+  const gateIn = useTransform(openness, [0.1, 1], [0, 1]);
 
-  // Sous prefers-reduced-motion, on ne passe simplement pas la valeur
-  // animée : les plans restent à leur position de départ.
-  const p = <T,>(v: MotionValue<T>): MotionValue<T> | undefined =>
-    reduced ? undefined : v;
+  const farY = useTransform(progress, [0, 1], ["0%", "10%"]);
+  const groundY = useTransform(progress, [0, 1], ["0%", "26%"]);
 
   return (
-    <div ref={ref} aria-hidden className={className}>
+    <div aria-hidden className={className}>
       {/* Le parchemin, éclairé par le bas entre les montants. */}
       <div
         className="absolute inset-0"
@@ -68,7 +75,10 @@ export function ArchScene({ className }: { className?: string }) {
       />
 
       {/* Arches lointaines : le Réseau s'étendait au-delà de l'horizon. */}
-      <motion.div className="absolute inset-0" style={{ y: p(farY) }}>
+      <motion.div
+        className="absolute inset-0"
+        style={{ y: reduced ? undefined : farY }}
+      >
         <svg
           viewBox="0 0 1600 900"
           preserveAspectRatio="xMidYMax slice"
@@ -83,8 +93,8 @@ export function ArchScene({ className }: { className?: string }) {
         </svg>
       </motion.div>
 
-      {/* Les deux montants. */}
-      <motion.div className="absolute inset-0" style={{ y: p(archY) }}>
+      {/* L'Arche. */}
+      <div className="absolute inset-0">
         <svg
           viewBox="0 0 1600 900"
           preserveAspectRatio="xMidYMax slice"
@@ -118,9 +128,9 @@ export function ArchScene({ className }: { className?: string }) {
             </pattern>
 
             {/* Le jour qui passe dans l'ouverture. */}
-            <radialGradient id="gate" cx="50%" cy="88%" r="58%">
-              <stop offset="0%" stopColor="#fffdf4" stopOpacity="0.92" />
-              <stop offset="38%" stopColor="#fdf8ea" stopOpacity="0.32" />
+            <radialGradient id="gate" cx="50%" cy="86%" r="58%">
+              <stop offset="0%" stopColor="#fffdf4" stopOpacity="0.95" />
+              <stop offset="40%" stopColor="#fdf8ea" stopOpacity="0.34" />
               <stop offset="100%" stopColor="#fdf8ea" stopOpacity="0" />
             </radialGradient>
 
@@ -146,81 +156,96 @@ export function ArchScene({ className }: { className?: string }) {
           />
 
           <g className="arch-pillars">
-          {/* Le seuil : la lumière tient dans l'écart entre les montants. */}
-          <motion.ellipse
-            cx="800"
-            cy="908"
-            rx="196"
-            ry="360"
-            fill="url(#gate)"
-            className="animate-light-breathe"
-            style={{ opacity: reduced ? 0.75 : glow }}
-          />
+            {/* Le seuil : rien tant que l'Arche est fermée. */}
+            <motion.ellipse
+              cx="800"
+              cy="908"
+              rx="196"
+              ry="360"
+              fill="url(#gate)"
+              className="animate-light-breathe"
+              style={{ opacity: reduced ? 0.8 : gateIn }}
+            />
 
-          <g mask="url(#footMask)">
-            {[LEFT_PILLAR, RIGHT_PILLAR].map((d) => (
-              <g key={d}>
-                <path d={d} fill="url(#stone)" />
-                <path d={d} fill="url(#hatch)" />
+            <g mask="url(#footMask)">
+              {/* Battant gauche */}
+              <motion.g style={{ x: reduced ? 0 : leftX }}>
+                <path d={LEFT_PILLAR} fill="url(#stone)" />
+                <path d={LEFT_PILLAR} fill="url(#hatch)" />
                 <path
-                  d={d}
+                  d={LEFT_PILLAR}
                   fill="none"
                   stroke="#5d4d3a"
                   strokeOpacity="0.6"
                   strokeWidth="1.6"
                   strokeLinejoin="round"
                 />
-              </g>
-            ))}
+                {/* Arête interne, lavée par le jour qui passe. */}
+                <path
+                  d="M672 -60 672 900"
+                  stroke="#fffdf4"
+                  strokeOpacity="0.7"
+                  strokeWidth="2.5"
+                />
+                {/* Le triple chevron, gravé. Presque invisible — c'est
+                    exactement ce qu'il est censé être au premier acte. */}
+                <g
+                  stroke="#8a3a26"
+                  strokeOpacity="0.42"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                >
+                  <path d="M566 236 582 252 566 268" />
+                  <path d="M588 236 604 252 588 268" />
+                  <path d="M610 236 626 252 610 268" />
+                </g>
+                <g
+                  stroke="#6b5a44"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.6"
+                  fill="none"
+                  strokeLinecap="round"
+                >
+                  <path d="M556 420 566 498 552 552" />
+                  <path d="M600 620 612 690 600 742" />
+                </g>
+              </motion.g>
 
-            {/* Arêtes internes lavées par le jour qui passe entre les deux. */}
-            <path
-              d="M646 -60 636 170 644 300 652 470 646 640 664 780 672 900"
-              fill="none"
-              stroke="#fffdf4"
-              strokeOpacity="0.75"
-              strokeWidth="2.5"
-            />
-            <path
-              d="M956 -60 962 172 954 302 946 472 952 642 934 782 926 900"
-              fill="none"
-              stroke="#fffdf4"
-              strokeOpacity="0.75"
-              strokeWidth="2.5"
-            />
-
-            {/* Le triple chevron, gravé. Presque invisible — c'est exactement
-                ce qu'il est censé être au premier acte. */}
-            <g
-              stroke="#8a3a26"
-              strokeOpacity="0.42"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            >
-              <path d="M566 392 582 408 566 424" />
-              <path d="M588 392 604 408 588 424" />
-              <path d="M610 392 626 408 610 424" />
+              {/* Battant droit */}
+              <motion.g style={{ x: reduced ? 0 : rightX }}>
+                <path d={RIGHT_PILLAR} fill="url(#stone)" />
+                <path d={RIGHT_PILLAR} fill="url(#hatch)" />
+                <path
+                  d={RIGHT_PILLAR}
+                  fill="none"
+                  stroke="#5d4d3a"
+                  strokeOpacity="0.6"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M928 -60 928 900"
+                  stroke="#fffdf4"
+                  strokeOpacity="0.7"
+                  strokeWidth="2.5"
+                />
+                <g
+                  stroke="#6b5a44"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.6"
+                  fill="none"
+                  strokeLinecap="round"
+                >
+                  <path d="M1000 260 990 340 1004 396" />
+                  <path d="M1042 600 1030 668 1044 726" />
+                </g>
+              </motion.g>
             </g>
-
-            {/* Éclats et fissures : la pierre a deux siècles d'abandon. */}
-            <g
-              stroke="#6b5a44"
-              strokeOpacity="0.35"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinecap="round"
-            >
-              <path d="M556 240 566 318 552 372" />
-              <path d="M600 620 612 690 600 742" />
-              <path d="M1000 260 990 340 1004 396" />
-              <path d="M1042 600 1030 668 1044 726" />
-            </g>
-          </g>
           </g>
         </svg>
-      </motion.div>
+      </div>
 
       {/* Poussière dans le jour — devant la pierre, derrière le texte. */}
       <DustCanvas className="absolute inset-0 h-full w-full" />
@@ -229,7 +254,7 @@ export function ArchScene({ className }: { className?: string }) {
       <motion.div
         className="absolute inset-x-0 bottom-0 h-[38%]"
         style={{
-          y: p(groundY),
+          y: reduced ? undefined : groundY,
           background:
             "linear-gradient(to top, #f6f2e8 20%, rgba(246,242,232,0.86) 54%, transparent 100%)",
         }}
@@ -243,9 +268,6 @@ export function ArchScene({ className }: { className?: string }) {
             "radial-gradient(78% 62% at 50% 46%, transparent 34%, rgba(190,175,146,0.20) 76%, rgba(176,160,128,0.32) 100%)",
         }}
       />
-
-      {/* Raccord avec la section suivante. */}
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-page" />
     </div>
   );
 }

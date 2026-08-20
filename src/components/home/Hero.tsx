@@ -1,18 +1,27 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, Download, Compass } from "lucide-react";
 import { ArchScene } from "@/components/hero/ArchScene";
 import { Button } from "@/components/ui/Button";
 import { SERVER } from "@/config/site";
+import { useViewportHeight } from "@/lib/browser";
 
 /**
  * Hero de la page d'accueil.
  *
- * Le décor est dessiné (aucune image, aucune vidéo) : il se charge avec la
- * page, ne bloque rien, et reste net sur tous les écrans. L'entrée du texte
- * est une seule animation déclinée par un délai — trois lignes qui montent,
- * puis les actions. Sous prefers-reduced-motion, tout est déjà en place.
+ * On arrive sur une page pleine, Arche fermée. Au défilement, les deux
+ * battants s'écartent et découvrent le texte qui se tenait derrière : la
+ * page raconte la prémisse au lieu de l'écrire.
+ *
+ * Mécanique : une section haute de deux écrans, dont le premier est collé.
+ * Tant qu'il est collé, le défilement pilote l'ouverture ; ensuite la page
+ * reprend son cours normal. L'ouverture est terminée bien avant la fin du
+ * collage — on ne retient jamais le visiteur.
+ *
+ * Sous prefers-reduced-motion, il n'y a ni collage ni ouverture : l'Arche
+ * est ouverte et le texte est là, tout de suite.
  */
 
 const stats = [
@@ -22,90 +31,122 @@ const stats = [
 ];
 
 export function Hero() {
+  const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
 
-  const rise = (delay: number) =>
-    reduced
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  /*
+   * La progression est calculée à la main plutôt que par une mesure
+   * d'élément : le hero est le premier bloc de la page, et la distance de
+   * collage vaut exactement une hauteur d'écran (section de 200svh, étage
+   * collé de 100svh). `scrollY / hauteur d'écran` est donc exact, et ne
+   * dépend d'aucune mesure de mise en page susceptible de dériver.
+   */
+  const { scrollY } = useScroll();
+  const viewport = useViewportHeight();
+  const scrollYProgress = useTransform(scrollY, [0, viewport], [0, 1], {
+    clamp: true,
+  });
+
+  // Le bloc « porte fermée » s'efface dès les premiers pixels.
+  const sealOut = useTransform(scrollYProgress, [0, 0.16], [1, 0]);
+
+  // Le texte se découvre du centre vers les bords, au rythme des battants.
+  const inset = useTransform(scrollYProgress, [0.05, 0.45], [50, 0], {
+    clamp: true,
+  });
+  const clipPath = useTransform(inset, (v) => `inset(-25% ${v}% -25% ${v}%)`);
+  const textIn = useTransform(scrollYProgress, [0.12, 0.42], [0, 1]);
+  const textY = useTransform(scrollYProgress, [0.12, 0.5], [22, 0]);
+
+  // Tant que la porte est fermée, le contenu ne doit pas capter les clics.
+  const pointer = useTransform(scrollYProgress, (v) =>
+    v > 0.3 ? "auto" : "none",
+  );
 
   return (
-    <section className="grain relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 sm:pb-20 lg:min-h-[104svh] lg:pb-28">
-      <ArchScene className="absolute inset-0 -z-10" />
+    <section
+      ref={ref}
+      className={reduced ? "relative" : "relative h-[200svh]"}
+    >
+      <div className="grain sticky top-0 flex h-svh items-center overflow-hidden">
+        <ArchScene progress={scrollYProgress} className="absolute inset-0" />
 
-      <div className="container-page relative">
-        <div className="max-w-3xl">
-          <motion.p {...rise(0.05)} className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>Saison 1</span>
-            <span className="text-faint" aria-hidden>
-              ·
-            </span>
-            <span>Minecraft {SERVER.minecraftVersion}</span>
-            <span className="text-faint" aria-hidden>
-              ·
-            </span>
-            <span>{SERVER.loader}</span>
-          </motion.p>
-
-          <motion.h1
-            {...rise(0.14)}
-            className="display text-ink-gradient mt-6 text-[2.75rem] leading-[1.02] sm:text-[3.75rem] lg:text-[4.75rem]"
-          >
-            Vous vous réveillez au pied d&apos;une Arche éteinte.
-          </motion.h1>
-
-          <motion.p
-            {...rise(0.24)}
-            className="mt-7 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft sm:text-lg"
-          >
-            Elle s&apos;est refermée derrière vous. Le monde s&apos;appelle
-            Aldemar, il est vaste et il est plein de ruines. Au sol, il y a un
-            corps — il tient un carnet, et ce carnet devient le vôtre.
-          </motion.p>
-
+        {/* Porte fermée : le sceau, et l'invitation à défiler. */}
+        {!reduced && (
           <motion.div
-            {...rise(0.34)}
-            className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
+            style={{ opacity: sealOut }}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 px-6 text-center"
           >
-            <Button href="/launcher" size="lg">
-              <Download className="size-4" aria-hidden />
-              Télécharger le launcher
-            </Button>
-            <Button href="/smp" size="lg" variant="outline">
-              <Compass className="size-4" aria-hidden />
-              Découvrir la SMP
-            </Button>
+            <p className="eyebrow text-ink-soft">The Arch — Saison 1</p>
+
+            <p className="display max-w-lg text-[1.75rem] text-ink sm:text-[2.125rem]">
+              Elle s&apos;est refermée derrière vous.
+            </p>
+
+            <span className="mt-6 flex flex-col items-center gap-2 font-mono text-[0.625rem] tracking-[0.18em] text-mute uppercase">
+              Faites défiler
+              <ArrowDown className="size-3.5 animate-bounce" aria-hidden />
+            </span>
           </motion.div>
+        )}
 
-          <motion.dl
-            {...rise(0.44)}
-            className="mt-12 flex flex-wrap items-baseline gap-x-8 gap-y-4 border-t border-line pt-6"
-          >
-            {stats.map((s) => (
-              <div key={s.label} className="flex items-baseline gap-2">
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="display text-2xl text-ink">{s.value}</dd>
-                <span className="font-mono text-[0.6875rem] tracking-[0.15em] text-faint uppercase">
-                  {s.label}
-                </span>
-              </div>
-            ))}
-          </motion.dl>
-        </div>
+        {/* Ce qui se tenait derrière la porte. */}
+        <motion.div
+          style={
+            reduced
+              ? undefined
+              : { opacity: textIn, y: textY, clipPath, pointerEvents: pointer }
+          }
+          className="relative z-10 w-full"
+        >
+          <div className="container-page flex flex-col items-center py-24 text-center">
+            <p className="eyebrow flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <span>Saison 1</span>
+              <span className="text-faint" aria-hidden>
+                ·
+              </span>
+              <span>Minecraft {SERVER.minecraftVersion}</span>
+              <span className="text-faint" aria-hidden>
+                ·
+              </span>
+              <span>{SERVER.loader}</span>
+            </p>
+
+            <h1 className="display text-ink-gradient mt-6 max-w-4xl text-[2.5rem] leading-[1.03] sm:text-[3.5rem] lg:text-[4.5rem]">
+              Vous vous réveillez au pied d&apos;une Arche éteinte.
+            </h1>
+
+            <p className="mt-7 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft sm:text-lg">
+              Le monde s&apos;appelle Aldemar, il est vaste et il est plein de
+              ruines. Au sol, il y a un corps — il tient un carnet, et ce carnet
+              devient le vôtre.
+            </p>
+
+            <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+              <Button href="/launcher" size="lg">
+                <Download className="size-4" aria-hidden />
+                Télécharger le launcher
+              </Button>
+              <Button href="/smp" size="lg" variant="outline">
+                <Compass className="size-4" aria-hidden />
+                Découvrir la SMP
+              </Button>
+            </div>
+
+            <dl className="mt-12 flex flex-wrap items-baseline justify-center gap-x-8 gap-y-4 border-t border-line pt-6">
+              {stats.map((s) => (
+                <div key={s.label} className="flex items-baseline gap-2">
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd className="display text-2xl text-ink">{s.value}</dd>
+                  <span className="font-mono text-[0.6875rem] tracking-[0.15em] text-faint uppercase">
+                    {s.label}
+                  </span>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </motion.div>
       </div>
-
-      {/* Indice de défilement — décoratif, il ne remplace aucun lien. */}
-      <motion.div
-        {...rise(0.7)}
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-5 hidden justify-center lg:flex"
-      >
-        <ArrowDown className="size-4 animate-bounce text-faint" />
-      </motion.div>
     </section>
   );
 }
