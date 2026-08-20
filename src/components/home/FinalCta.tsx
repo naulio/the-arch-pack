@@ -17,7 +17,7 @@ export function FinalCta() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(115% 105% at 50% 132%, #fffdf5 0%, #f8f3e6 26%, #efe8d7 60%, #f6f2e8 100%)",
+            "radial-gradient(115% 105% at 50% 132%, #ffffff 0%, #f9f9f7 26%, #eeeeeb 60%, #f7f7f5 100%)",
         }}
       />
       <div
@@ -25,7 +25,7 @@ export function FinalCta() {
         className="animate-light-breathe absolute inset-x-0 bottom-0 -z-10 h-56"
         style={{
           background:
-            "radial-gradient(58% 100% at 50% 100%, rgba(255,253,244,0.9) 0%, transparent 74%)",
+            "radial-gradient(58% 100% at 50% 100%, rgba(255,255,255,0.95) 0%, transparent 74%)",
         }}
       />
 

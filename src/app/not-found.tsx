@@ -11,7 +11,7 @@ export default function NotFound() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(100% 95% at 50% 114%, #fffdf6 0%, #f7f2e5 30%, #f6f2e8 70%)",
+            "radial-gradient(100% 95% at 50% 114%, #ffffff 0%, #f8f8f6 30%, #f7f7f5 70%)",
         }}
       />
 

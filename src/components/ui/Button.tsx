@@ -22,7 +22,7 @@ const variants: Record<Variant, string> = {
   // La seule tache sombre d'une page claire : réservée à l'action principale.
   primary:
     "bg-ink text-page shadow-[var(--shadow-card)] " +
-    "hover:bg-[#3a2d1c] hover:shadow-[var(--shadow-lift)] active:translate-y-px",
+    "hover:bg-[#2a2c32] hover:shadow-[var(--shadow-lift)] active:translate-y-px",
   outline:
     "border border-line-strong bg-paper text-ink shadow-[var(--shadow-card)] " +
     "hover:border-ink/30 hover:bg-paper-2 active:translate-y-px",

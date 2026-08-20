@@ -228,7 +228,7 @@ export default async function SmpPage() {
 
         <Reveal delay={0.1}>
           <dl className="mt-12 grid grid-cols-2 gap-6 border-y border-line py-8 sm:grid-cols-4">
-            <Metric value={JOURNAL_TOTALS.quests} label="quêtes écrites" />
+            <Metric value={JOURNAL_TOTALS.quests} label="quêtes" />
             <Metric value={JOURNAL_TOTALS.chapters} label="chapitres" />
             <Metric value={JOURNAL_TOTALS.tasks} label="objectifs" />
             <Metric value={JOURNAL_TOTALS.rewards} label="récompenses" />

@@ -104,7 +104,7 @@ export function DustCanvas({ className }: { className?: string }) {
 
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${139 + lift}, ${120 + lift}, ${96 + lift}, ${m.alpha * twinkle * (0.9 - centered * 0.4)})`;
+        ctx.fillStyle = `rgba(${118 + lift}, ${122 + lift}, ${130 + lift}, ${m.alpha * twinkle * (0.9 - centered * 0.4)})`;
         ctx.fill();
       }
     };

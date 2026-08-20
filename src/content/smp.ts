@@ -66,9 +66,9 @@ export type Pillar = {
 export const PILLARS: Pillar[] = [
   {
     icon: BookOpen,
-    title: "Un questbook écrit, pas généré",
+    title: "Un carnet, pas une liste de tâches",
     body:
-      "2 806 quêtes rédigées à la main, réparties en 97 chapitres. Chaque description est une annotation de l'arpenteuse dont vous avez trouvé le carnet — deux lignes en marge, pas un pavé de tutoriel.",
+      "2 806 quêtes réparties en 97 chapitres et dix onglets. Les descriptions sont des annotations de l'arpenteuse dont vous avez trouvé le carnet — deux lignes en marge qui situent, pas un pavé qui explique le mod.",
   },
   {
     icon: MapIcon,

@@ -34,7 +34,7 @@ export function PageHero({
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(96% 140% at 50% -28%, #fffdf6 0%, #f7f2e5 34%, #f0e9d9 70%, #f6f2e8 100%)",
+            "radial-gradient(96% 140% at 50% -28%, #ffffff 0%, #f8f8f6 34%, #efefec 70%, #f7f7f5 100%)",
         }}
       />
       <div
@@ -42,7 +42,7 @@ export function PageHero({
         className="animate-slow-drift absolute -inset-x-1/4 -top-1/2 -z-10 h-full opacity-60"
         style={{
           background:
-            "radial-gradient(40% 50% at 50% 100%, rgba(151,118,47,0.09) 0%, transparent 70%)",
+            "radial-gradient(40% 50% at 50% 100%, rgba(23,99,90,0.07) 0%, transparent 70%)",
         }}
       />
 

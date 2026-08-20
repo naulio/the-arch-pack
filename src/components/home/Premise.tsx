@@ -35,8 +35,7 @@ export function Premise() {
                 vous en apercevrez.
               </p>
               <p className="text-mute">
-                2 806 entrées, 97 chapitres, dix onglets. Aucune n&apos;est
-                générée automatiquement.
+                2 806 entrées, 97 chapitres, dix onglets.
               </p>
             </div>
           </Reveal>

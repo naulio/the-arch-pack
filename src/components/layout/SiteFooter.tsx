@@ -22,7 +22,7 @@ export async function SiteFooter() {
         className="absolute inset-x-0 top-0 h-px"
         style={{
           background:
-            "linear-gradient(to right, transparent, rgba(151,118,47,0.45) 50%, transparent)",
+            "linear-gradient(to right, transparent, rgba(23,99,90,0.4) 50%, transparent)",
         }}
       />
 

@@ -16,7 +16,7 @@ export const SITE = {
   fullName: "The Arch — Saison 1",
   /** Phrase d'une ligne, reprise en meta description par défaut. */
   description:
-    "SMP Minecraft semi-RP sur modpack maison : 1.21.1, 340 mods, un questbook de 2 806 quêtes écrit à la main. Vous vous réveillez au pied d'une Arche éteinte.",
+    "SMP Minecraft semi-RP sur modpack maison : 1.21.1, 340 mods, un questbook de 2 806 quêtes. Vous vous réveillez au pied d'une Arche éteinte.",
   /** Utilisé pour les URL canoniques, les métadonnées et l'embed Twitch. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://thearch.fr",
   locale: "fr_FR",
